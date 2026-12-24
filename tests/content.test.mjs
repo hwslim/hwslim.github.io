@@ -41,9 +41,20 @@ test('moving to Alumni clears profile fields and requires the destination', () =
   validateEntry('people', data, fields('people'));
   for (const field of ['education', 'role', 'email', 'image', 'cv_file', 'cv_url', 'school', 'bio']) assert.equal(data[field], '');
   assert.equal(data.special_service, false);
-  assert.deepEqual(Object.keys(publicPerson(normalize(data))).sort(), ['destination', 'group', 'id', 'name', 'position']);
+  assert.deepEqual(Object.keys(publicPerson(normalize(data))).sort(), ['alumni_order', 'destination', 'group', 'id', 'name', 'position']);
   assert.throws(() => validateEntry('people', { ...data, destination: '' }, fields('people')), /기관/);
   assert.throws(() => validateEntry('people', { ...data, email: 'person@kist.re.kr' }, fields('people')), /Alumni/);
+});
+
+test('new Alumni sort after existing members and keep their order when edited', () => {
+  const alumni = { ...person, group: 'Alumni', position: 0, destination: 'Company' };
+  const legacyOrder = 15;
+  const added = prepareEntry('people', alumni);
+  assert.ok(added.alumni_order > legacyOrder);
+  const edited = prepareEntry('people', { ...alumni, alumni_order: legacyOrder, destination: 'New Company' });
+  assert.equal(edited.alumni_order, legacyOrder);
+  const returned = prepareEntry('people', { ...edited, group: 'Interns' });
+  assert.equal(returned.alumni_order, '');
 });
 
 test('student programs and official Intern title survive migration', () => {

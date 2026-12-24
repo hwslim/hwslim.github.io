@@ -21,6 +21,7 @@ export function ContentPage({ page }: { page: string }) {
         const members = people.filter(person => person.group === group);
         if (group === 'Principal Investigator' && !members.length) return null;
         if (group === 'Researchers') members.sort((a, b) => researcherRank(a) - researcherRank(b));
+        if (group === 'Alumni') members.sort((a, b) => Number(a.alumni_order) - Number(b.alumni_order));
         return <div className="people-group" key={group}><h2 className="group-title">{group}</h2>
           {group === 'Students' ? Object.entries(studentPrograms).map(([program, label]) => {
             const students = members.filter(person => person.education === program);

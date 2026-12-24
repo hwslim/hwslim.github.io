@@ -11,6 +11,8 @@ export function prepareEntry(kind, input) {
     for (const field of data.group === 'Alumni' ? alumniFields : formerUndergraduateFields) data[field] = '';
     data.special_service = false;
   }
+  if (kind === 'people' && data.group === 'Alumni') data.alumni_order ||= Date.now();
+  if (kind === 'people' && data.group !== 'Alumni' && data.alumni_order) data.alumni_order = '';
   if (kind === 'people' && ['Students', 'Interns'].includes(data.group)) data.role = '';
   return data;
 }
